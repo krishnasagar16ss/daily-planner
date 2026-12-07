@@ -843,8 +843,13 @@ async function downloadPitchImage(){
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
  const measureCard=(card,w)=>{let h=78;card.lines.forEach(it=>{if(typeof it==='string')it={text:it};const font=it.large?'800 25px Arial':it.small?smallFont:bodyFont;const lines=wrap(it.text,w-cardPad*2-5,font);h+=Math.max(1,lines.length)*(it.large?35:it.small?24:30)+(it.gap===undefined?8:it.gap)});return h+cardPad};
- const colHeight=cards=>cards.reduce((sum,c)=>sum+measureCard(c,colW)+18,0);
- const headerH=205,footerH=120,bodyH=holiday?250:Math.max(colHeight(leftCards),colHeight(rightCards));
+ const posterColumns=[[],[]],posterColumnHeights=[0,0];
+ [...leftCards,...rightCards].forEach(card=>{
+  const column=posterColumnHeights[0]<=posterColumnHeights[1]?0:1;
+  posterColumns[column].push(card);
+  posterColumnHeights[column]+=measureCard(card,colW)+18;
+ });
+ const headerH=205,footerH=120,bodyH=holiday?250:Math.max(...posterColumnHeights);
  canvas.width=W;canvas.height=headerH+bodyH+footerH+pad*2;
  const bg=ctx.createLinearGradient(0,0,W,canvas.height);bg.addColorStop(0,'#f1fbff');bg.addColorStop(.55,'#fff');bg.addColorStop(1,'#e9f8ff');ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
  const hg=ctx.createLinearGradient(0,0,W,headerH);hg.addColorStop(0,'#071b43');hg.addColorStop(.55,'#0d4f8c');hg.addColorStop(1,'#68d8f4');ctx.fillStyle=hg;ctx.fillRect(0,0,W,headerH);
@@ -867,7 +872,7 @@ async function downloadPitchImage(){
  };
  const contentY=headerH+pad;
  if(holiday){ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(70,contentY+30,W-140,170,25);ctx.fill();ctx.fillStyle='#0d6385';ctx.font='900 44px Arial';ctx.textAlign='center';ctx.fillText('☀  SUNDAY — HOLIDAY',W/2,contentY+100);ctx.font='22px Arial';ctx.fillText('Rest, reset, and return ready to grow.',W/2,contentY+145);ctx.textAlign='left'}
- else{let ly=contentY,ry=contentY;leftCards.forEach(card=>{ly=drawCard(pad,ly,card)+18});rightCards.forEach(card=>{ry=drawCard(pad+colW+gap,ry,card)+18})}
+ else{let ly=contentY,ry=contentY;posterColumns[0].forEach(card=>{ly=drawCard(pad,ly,card)+18});posterColumns[1].forEach(card=>{ry=drawCard(pad+colW+gap,ry,card)+18})}
  const fy=canvas.height-footerH,fg=ctx.createLinearGradient(0,fy,0,canvas.height);fg.addColorStop(0,'#d8f5ff');fg.addColorStop(1,'#071b43');ctx.fillStyle=fg;ctx.fillRect(0,fy,W,footerH);
  ctx.fillStyle='#0c3e77';ctx.beginPath();ctx.moveTo(0,fy+65);ctx.lineTo(160,fy+28);ctx.lineTo(290,fy+70);ctx.lineTo(430,fy+20);ctx.lineTo(610,fy+72);ctx.lineTo(790,fy+25);ctx.lineTo(950,fy+73);ctx.lineTo(1080,fy+34);ctx.lineTo(W,fy+65);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
  ctx.fillStyle='#08264e';ctx.beginPath();ctx.moveTo(0,fy+90);ctx.lineTo(190,fy+55);ctx.lineTo(350,fy+100);ctx.lineTo(520,fy+58);ctx.lineTo(710,fy+103);ctx.lineTo(900,fy+57);ctx.lineTo(W,fy+95);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
