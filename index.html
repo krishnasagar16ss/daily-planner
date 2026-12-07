@@ -201,6 +201,12 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
    <section class="pitch-section"><h3>⑤ Customer Service <span style="font-size:11px;font-weight:650;opacity:.8">(Default for the day)</span></h3><div class="inside">
     <label class="pitch-field pitch-field-top">Topic <input class="pitch-input" id="pitchServiceTopic" placeholder="Today's customer service focus"></label>
     <label class="pitch-field pitch-field-top">Key points <textarea class="pitch-input pitch-service-details" id="pitchServiceDetails" rows="5" placeholder="One point per line"></textarea></label>
+    <div class="pitch-topic-subhead">UNICEF CUSTOMER SERVICE</div>
+    <label class="pitch-field pitch-field-top">UNICEF Service Topic <input class="pitch-input" id="pitchUnicefServiceTopic" placeholder="Enter UNICEF customer service topic"></label>
+    <label class="pitch-field pitch-field-top">UNICEF Key Points <textarea class="pitch-input pitch-service-details" id="pitchUnicefServiceDetails" rows="4" placeholder="UNICEF customer service points"></textarea></label>
+    <div class="pitch-topic-subhead pitch-topic-subhead-oneoff">ONE OFF CUSTOMER SERVICE (CRY &amp; SOS)</div>
+    <label class="pitch-field pitch-field-top">ONE OFF Service Topic <input class="pitch-input" id="pitchOneOffServiceTopic" placeholder="Enter ONE OFF customer service topic"></label>
+    <label class="pitch-field pitch-field-top">ONE OFF Key Points <textarea class="pitch-input pitch-service-details" id="pitchOneOffServiceDetails" rows="4" placeholder="ONE OFF customer service points"></textarea></label>
    </div></section>
    <section class="pitch-section"><h3>⑥ Excited Title</h3><div class="inside"><input class="pitch-input" id="pitchTitle" placeholder="Today's title"></div></section>
    <section class="pitch-section"><h3>⑦ Morning Team Topic</h3><div class="inside">
@@ -446,7 +452,7 @@ function renderList(el,tasks){
  '<button class="btn" data-action="edit" data-id="'+esc(t.id)+'">Edit</button><button class="btn danger" data-action="delete" data-id="'+esc(t.id)+'">Delete</button></div></div>').join('')
 }
 
-const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
+const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchUnicefServiceTopic','pitchUnicefServiceDetails','pitchOneOffServiceTopic','pitchOneOffServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
 
 async function moveTaskPosition(taskId,direction){
  const taskRow=document.querySelector('.task[data-task-id="'+CSS.escape(taskId)+'"]');
@@ -810,11 +816,19 @@ async function downloadPitchImage(){
    {text:unicefTitle,large:true,gap:8},
    ...unicefLines
   ]),
+  section('UNICEF — Customer Service','✦','pink',[
+   {text:value('pitchUnicefServiceTopic')||'UNICEF service topic not entered',large:true,gap:8},
+   ...campaignLines(value('pitchUnicefServiceDetails'))
+  ]),
   section('ONE OFF — CRY & SOS','✦','orange',[
    {text:'TOPIC',small:true,muted:true,gap:3},
    {text:oneOffTitle,large:true,gap:8},
    ...oneOffLines,
    {text:'CREW: '+(value('pitchCrew')||'________________________'),large:true,gap:0}
+  ]),
+  section('ONE OFF — Customer Service','✦','orange',[
+   {text:value('pitchOneOffServiceTopic')||'ONE OFF service topic not entered',large:true,gap:8},
+   ...campaignLines(value('pitchOneOffServiceDetails'))
   ]),
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
