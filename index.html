@@ -797,8 +797,6 @@ async function downloadPitchImage(){
  const colors={blue:['#a9e7ff','#e4faff','#0879ba'],green:['#baf4d6','#eafff3','#12866a'],pink:['#ffc8df','#fff0f6','#c43f78'],purple:['#d9ccff','#f5f0ff','#6946bd'],orange:['#ffe0ad','#fff7e8','#c65b18'],cyan:['#a8e8f5','#e9fbff','#087b91']};
  const wrap=(text,maxWidth,font)=>{ctx.font=font;const out=[];String(text||'—').split('\n').forEach(par=>{if(!par.trim()){out.push('');return}let line='';par.split(/\s+/).forEach(word=>{const test=line?line+' '+word:word;if(line&&ctx.measureText(test).width>maxWidth){out.push(line);line=word}else line=test});out.push(line||'—')});return out};
  const bodyFont='500 21px Arial',smallFont='600 17px Arial',headFont='800 24px Arial',cardPad=20;
- const serviceTopic=value('pitchServiceTopic')||defaultCustomerService(d).topic;
- const serviceLines=(value('pitchServiceDetails')||defaultCustomerService(d).details).split('\n').filter(line=>line.trim());
  const campaignLines=(raw)=>String(raw||'—').split('\n').filter(line=>line.trim()).map(line=>{
   const heading=/^(Key points|Pitch skills|Closing techniques|Reference|Banking & theory|Objection mastery):?$/i.test(line.trim());
   const numbered=/^\d+[.)]/.test(line.trim());
@@ -823,10 +821,6 @@ async function downloadPitchImage(){
  ];
  const rightCards=holiday?[]:[
   section('AAP with','✓','purple',['pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF'].map((id,i)=>({text:(checked(id)?'☑  ':'☐  ')+['Tele trainers','CRY','Road trip','ONE OFF trainers','UNICEF'][i],gap:4}))),
-  section('Customer Service','✦','orange',[
-   {text:serviceTopic,large:true,gap:10},
-   ...serviceLines.map((line,i)=>({text:/^\d+[.)]/.test(line)?'➜  '+line:line,bullet:!(/^\d+[.)]/.test(line)),gap:5}))
-  ]),
   section('UNICEF — Morning Team Topic','✦','pink',[
    {text:'TOPIC',small:true,muted:true,gap:3},
    {text:unicefTitle,large:true,gap:8},
