@@ -198,9 +198,8 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
     <label class="pitch-field">PPT <input class="pitch-input" id="pitchPpt" placeholder="Presentation / link"></label>
    </div></section>
    <section class="pitch-section"><h3>④ Competition</h3><div class="inside"><textarea class="pitch-textarea" id="pitchCompetition" placeholder="Competition details"></textarea></div></section>
-   <section class="pitch-section"><h3>⑤ Customer Service <span style="font-size:11px;font-weight:650;opacity:.8">(Default for the day)</span></h3><div class="inside">
-    <label class="pitch-field pitch-field-top">Topic <input class="pitch-input" id="pitchServiceTopic" placeholder="Today's customer service focus"></label>
-    <label class="pitch-field pitch-field-top">Key points <textarea class="pitch-input pitch-service-details" id="pitchServiceDetails" rows="5" placeholder="One point per line"></textarea></label>
+   <section class="pitch-section"><h3>⑤ Customer Service</h3><div class="inside">
+    <input type="hidden" id="pitchServiceTopic"><input type="hidden" id="pitchServiceDetails">
     <div class="pitch-topic-subhead">UNICEF CUSTOMER SERVICE</div>
     <label class="pitch-field pitch-field-top">UNICEF Service Topic <input class="pitch-input" id="pitchUnicefServiceTopic" placeholder="Enter UNICEF customer service topic"></label>
     <label class="pitch-field pitch-field-top">UNICEF Key Points <textarea class="pitch-input pitch-service-details" id="pitchUnicefServiceDetails" rows="4" placeholder="UNICEF customer service points"></textarea></label>
@@ -624,7 +623,7 @@ async function loadCustomerServiceTemplate(day){
 }
 function saveCustomerServiceTemplate(){
  const day=customerServiceWeekday();if(!day||day===0)return;
- const template={topic:$('pitchServiceTopic').value,details:$('pitchServiceDetails').value};
+ const template={topic:$('pitchUnicefServiceTopic').value,details:$('pitchUnicefServiceDetails').value};
  customerServiceTemplateCache[day]=template;
  try{localStorage.setItem('dp_aham_customer_service_'+day,JSON.stringify(template))}catch{}
  if(customerServiceTemplateTimer)clearTimeout(customerServiceTemplateTimer);
@@ -642,8 +641,12 @@ async function applyCustomerServiceTemplate(key,force=false){
  if(!isFuturePitchDate(key))return false;
  const day=customerServiceWeekday(key);if(!day)return false;
  const template=await loadCustomerServiceTemplate(day);if(!template)return false;
- $('pitchServiceTopic').value=template.topic??'';
- $('pitchServiceDetails').value=template.details??'';
+ const existingTitle=$('pitchUnicefServiceTopic').value.trim(),existingDetails=$('pitchUnicefServiceDetails').value.trim();
+ if(!existingTitle&&!existingDetails){
+  $('pitchUnicefServiceTopic').value=template.topic??'';
+  $('pitchUnicefServiceDetails').value=template.details??'';
+ }
+ $('pitchServiceTopic').value='';$('pitchServiceDetails').value='';
  return true;
 }
 let reusablePitchTemplate={},reusablePitchSaveTimer=null,reusablePitchTemplateLoaded=false,reusablePitchTemplateDirty=false;
@@ -697,6 +700,7 @@ async function loadRemotePitchPlan(key){
   let data={};
   if(r.data&&r.data.plan_data&&typeof r.data.plan_data==='object'){
    data=r.data.plan_data;
+   if(migratePitchCustomerServiceData(data))await SB.from('dp_aham_pitch_plans').upsert({plan_date:key,plan_data:data,updated_at:new Date().toISOString()},{onConflict:'plan_date'});
    pitchIds.forEach(id=>{const el=$(id);if(el&&Object.prototype.hasOwnProperty.call(data,id)){if(el.type==='checkbox')el.checked=!!data[id];else el.value=data[id]??''}});
   }else{
    // No plan exists for this date: start fresh, then seed campaign topics from the reusable template.
@@ -708,7 +712,7 @@ async function loadRemotePitchPlan(key){
   const defaultsChanged=applyPitchDefaults(key,data);
   await applyCustomerServiceTemplate(key);
   const merged={...data};
-  merged.pitchServiceTopic=$('pitchServiceTopic').value;merged.pitchServiceDetails=$('pitchServiceDetails').value;
+  merged.pitchServiceTopic='';merged.pitchServiceDetails='';
   pitchIds.forEach(id=>{const el=$(id);if(el)merged[id]=el.type==='checkbox'?el.checked:el.value});
   localStorage.setItem('dp_aham_pitch_'+key,JSON.stringify(merged));
   pitchRemoteLoaded.add(key);
@@ -719,6 +723,17 @@ async function loadRemotePitchPlan(key){
 }
 function updatePitchChecks(){const type=String($('pitchType').value).toLowerCase();const map=[['pitchOwnTeam','own team'],['pitchCommon','common meeting'],['pitchHighroller','highroller pitch practice'],['pitchShuffle','shuffle pitch practice'],['pitchOwnerPractice','owner pitch practice']];map.forEach(([id,label])=>{if(type===label)$(id).checked=true})}
 function pitchDateObject(key=pitchSelectedDate){const parts=key.split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2],12,0,0,0)}
+function migratePitchCustomerServiceData(data){
+ if(!data||typeof data!=='object')return false;
+ let changed=false;
+ const oldTopic=String(data.pitchServiceTopic||'').trim(),oldDetails=String(data.pitchServiceDetails||'').trim();
+ if(oldTopic||oldDetails){
+  if(!String(data.pitchUnicefServiceTopic||'').trim())data.pitchUnicefServiceTopic=oldTopic;
+  if(!String(data.pitchUnicefServiceDetails||'').trim())data.pitchUnicefServiceDetails=oldDetails;
+  data.pitchServiceTopic='';data.pitchServiceDetails='';changed=true;
+ }
+ return changed;
+}
 function renderPitchDashboard(){
  const d=pitchDateObject(),key=pitchSelectedDate,holiday=d.getDay()===0;
  $('pitchDateSelect').value=key;
@@ -730,6 +745,7 @@ function renderPitchDashboard(){
  $('pitchActions').style.display=ahamTab==='pitch'?'flex':'none';
  const storeKey='dp_aham_pitch_'+key;
  let data={};try{data=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
+ if(migratePitchCustomerServiceData(data))localStorage.setItem(storeKey,JSON.stringify(data));
  pitchIds.forEach(id=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!data[id];else el.value=data[id]??''});
  let defaultsChanged=false;
  if(!holiday)defaultsChanged=applyPitchDefaults(key,data);
@@ -1257,7 +1273,7 @@ function bindPitchDashboard(){
  $('pitchNextDate').onclick=()=>{const d=pitchDateObject();d.setDate(d.getDate()+1);pitchSelectedDate=deviceDateKeyFromDate(d);renderAhamDashboard()};
  pitchIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',savePitchDashboard);el.addEventListener('change',savePitchDashboard)}});
  reusablePitchFieldIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveReusablePitchTemplate);el.addEventListener('change',saveReusablePitchTemplate)}});
- ['pitchServiceTopic','pitchServiceDetails'].forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveCustomerServiceTemplate);el.addEventListener('change',saveCustomerServiceTemplate)}});
+ ['pitchUnicefServiceTopic','pitchUnicefServiceDetails'].forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveCustomerServiceTemplate);el.addEventListener('change',saveCustomerServiceTemplate)}});
  $('pitchDownload').onclick=()=>{savePitchDashboard();downloadPitchImage()};
  $('pitchClear').onclick=async()=>{const key=pitchSelectedDate,d=pitchDateObject(key);if(!confirm('Clear all Stitch Your Pitch entries for '+d.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'? This cannot be undone.'))return;localStorage.removeItem('dp_aham_pitch_'+key);pitchRemoteLoaded.delete(key);if(SB&&navigator.onLine){const r=await SB.from('dp_aham_pitch_plans').delete().eq('plan_date',key);if(r.error){toast('Could not clear online copy: '+r.error.message,'error');return}}renderPitchDashboard();toast('Planner cleared for '+key,'success')};
  ['dashboardOwner','dashboardOwnerDesktop'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{selectedDashboardOwner=el.value;['dashboardOwner','dashboardOwnerDesktop'].forEach(other=>{if($(other))$(other).value=selectedDashboardOwner});render()})});
