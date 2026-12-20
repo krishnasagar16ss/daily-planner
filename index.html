@@ -824,13 +824,14 @@ async function downloadPitchImage(){
  const dateLabel=d.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
  const value=id=>{const el=$(id);return el?String(el.value||'').trim():''};
  const checked=id=>{const el=$(id);return el&&el.checked};
- const colors={blue:['#a9e7ff','#e4faff','#0879ba'],green:['#baf4d6','#eafff3','#12866a'],pink:['#ffc8df','#fff0f6','#c43f78'],purple:['#d9ccff','#f5f0ff','#6946bd'],orange:['#ffe0ad','#fff7e8','#c65b18'],cyan:['#a8e8f5','#e9fbff','#087b91']};
+ const colors={blue:['#d7f3ff','#ffffff','#0784b8'],green:['#d9f8e9','#ffffff','#07856a'],pink:['#ffe0eb','#ffffff','#c13c77'],purple:['#e9e0ff','#ffffff','#6b4bc3'],orange:['#ffebcc','#ffffff','#c45b18'],cyan:['#d7f5f5','#ffffff','#087b91']};
  const wrap=(text,maxWidth,font)=>{ctx.font=font;const out=[];String(text||'—').split('\n').forEach(par=>{if(!par.trim()){out.push('');return}let line='';par.split(/\s+/).forEach(word=>{const test=line?line+' '+word:word;if(line&&ctx.measureText(test).width>maxWidth){out.push(line);line=word}else line=test});out.push(line||'—')});return out};
  const bodyFont='500 21px Arial',smallFont='600 17px Arial',headFont='800 24px Arial',cardPad=20;
  const campaignLines=(raw)=>String(raw||'—').split('\n').filter(line=>line.trim()).map(line=>{
-  const heading=/^(Key points|Pitch skills|Closing techniques|Reference|Banking & theory|Objection mastery):?$/i.test(line.trim());
-  const numbered=/^\d+[.)]/.test(line.trim());
-  return {text:numbered?'➜  '+line:line,small:heading,muted:heading,bullet:!heading&&!numbered,gap:heading?3:6};
+  const clean=line.trim().replace(/^[•●▪]\s*/,'');
+  const heading=/^(Key points|Pitch skills|Closing techniques|Reference|Banking & theory|Objection mastery|Core Conduct & Mindset|Grooming & Hygiene|Body Language & Voice|Field Presence & Boundaries|Essential Materials|Data Collection & Verification|Donor Eligibility — Never|Honesty & Clarity|Payment & Account Handling|Ethical Communication — Never|Monthly Billing|Common Billing & Payment Issues|Follow-Up & Donor Care|Residential Etiquette|Red Flag Protocol — The 3 Ds|Weekly Recap):?$/i.test(clean);
+  const numbered=/^\d+[.)]/.test(clean);
+  return {text:clean,small:heading,muted:heading,bullet:!heading&&!numbered,gap:heading?10:7};
  });
  const unicefTitle=value('pitchTeamTopicTitle')||'UNICEF topic not entered';
  const unicefLines=campaignLines(value('pitchTeamTopicDetails'));
@@ -870,17 +871,16 @@ async function downloadPitchImage(){
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
  const measureCard=(card,w)=>{
-  let h=112;
+  let h=126;
   card.lines.forEach(raw=>{
    const it=typeof raw==='string'?{text:raw}:raw;
-   const font=it.large?'800 26px Arial':it.small?'700 16px Arial':'500 20px Arial';
-   const tx=cardPad+(it.bullet?15:0);
-   const lines=wrap(it.text,w-tx-cardPad,font);
-   h+=Math.max(1,lines.length)*(it.large?37:it.small?23:31);
-   if(it.small)h+=5;
-   h+=(it.gap===undefined?9:it.gap);
+   if(it.small){h+=27+(it.gap===undefined?9:it.gap);return}
+   const font=it.large?'800 27px Arial':'500 20px Arial';
+   const indent=it.bullet?16:0;
+   const lines=wrap(it.text,w-48-indent,font);
+   h+=Math.max(1,lines.length)*(it.large?38:31)+(it.gap===undefined?9:it.gap);
   });
-  return h+18;
+  return h+16;
  };
  const posterColumns=[[],[]],posterColumnHeights=[0,0];
  [...leftCards,...rightCards].forEach(card=>{
@@ -888,55 +888,61 @@ async function downloadPitchImage(){
   posterColumns[column].push(card);
   posterColumnHeights[column]+=measureCard(card,colW)+22;
  });
- const headerH=246,footerH=142,bodyH=holiday?270:Math.max(...posterColumnHeights);
+ const headerH=270,footerH=150,bodyH=holiday?280:Math.max(...posterColumnHeights);
  canvas.width=W;canvas.height=headerH+bodyH+footerH+pad*2;
- const bg=ctx.createLinearGradient(0,0,W,canvas.height);bg.addColorStop(0,'#edf5fa');bg.addColorStop(.52,'#f8fafc');bg.addColorStop(1,'#e3edf4');ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
- const hg=ctx.createLinearGradient(0,0,W,headerH);hg.addColorStop(0,'#071a35');hg.addColorStop(.55,'#0c416d');hg.addColorStop(1,'#087e9c');ctx.fillStyle=hg;ctx.fillRect(0,0,W,headerH);
- ctx.fillStyle='rgba(125,226,242,.10)';ctx.beginPath();ctx.moveTo(720,0);ctx.lineTo(900,0);ctx.lineTo(1120,headerH);ctx.lineTo(960,headerH);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.arc(1100,35,190,0,Math.PI*2);ctx.fill();
- if(logo)ctx.drawImage(logo,36,48,132,132);
- ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(190,44,2,158);
- ctx.font='900 58px Arial';ctx.fillStyle='#fff';ctx.fillText('STITCH',220,108);const stitchW=ctx.measureText('STITCH ').width;const gt=ctx.createLinearGradient(220+stitchW,65,760,112);gt.addColorStop(0,'#7ce8f4');gt.addColorStop(1,'#fff');ctx.fillStyle=gt;ctx.fillText('YOUR PITCH',220+stitchW,108);
- ctx.fillStyle='#70e5ee';ctx.fillRect(222,130,84,5);ctx.fillStyle='#dceef7';ctx.font='italic 19px Arial';ctx.fillText('Plan Today. Practice Better. Create Bigger Impact.',326,145);
- ctx.save();ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=20;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(805,58,350,128,22);ctx.fill();ctx.restore();
- ctx.fillStyle='#6b7b8e';ctx.font='700 16px Arial';ctx.fillText('DAILY FIELD PLAN',830,89);
- ctx.fillStyle='#102b4d';ctx.font='800 23px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{weekday:'long'}),830,122);
- ctx.fillStyle='#087ca6';ctx.font='800 25px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}),830,157);
- ctx.fillStyle='#72e0e9';ctx.fillRect(0,headerH-5,W,5);
- const drawCard=(x,y,card)=>{
+ const bg=ctx.createLinearGradient(0,0,W,canvas.height);bg.addColorStop(0,'#07182d');bg.addColorStop(.52,'#102943');bg.addColorStop(1,'#07182d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
+ ctx.fillStyle='rgba(100,224,222,.045)';for(let x=0;x<W;x+=34)ctx.fillRect(x,headerH,1,canvas.height-headerH-footerH);
+ const hg=ctx.createLinearGradient(0,0,W,headerH);hg.addColorStop(0,'#06152b');hg.addColorStop(.58,'#0a3456');hg.addColorStop(1,'#075c70');ctx.fillStyle=hg;ctx.fillRect(0,0,W,headerH);
+ ctx.fillStyle='#a3f1df';ctx.fillRect(0,headerH-7,W,7);
+ ctx.fillStyle='rgba(99,225,208,.12)';ctx.beginPath();ctx.moveTo(720,0);ctx.lineTo(940,0);ctx.lineTo(1140,headerH);ctx.lineTo(960,headerH);ctx.fill();
+ if(logo)ctx.drawImage(logo,34,52,132,132);
+ ctx.fillStyle='rgba(167,241,226,.35)';ctx.fillRect(190,42,2,184);
+ ctx.fillStyle='#fff';ctx.font='900 58px Arial';ctx.fillText('STITCH',220,111);
+ const stitchW=ctx.measureText('STITCH ').width;ctx.fillStyle='#7debdc';ctx.fillText('YOUR PITCH',220+stitchW,111);
+ ctx.fillStyle='#7debdc';ctx.fillRect(222,135,82,6);
+ ctx.fillStyle='#d9e8ee';ctx.font='italic 19px Arial';ctx.fillText('Plan Today. Practice Better. Create Bigger Impact.',326,151);
+ ctx.fillStyle='#a7f1e2';ctx.font='800 15px Arial';ctx.fillText('ALZA ORG  /  FIELD PERFORMANCE SERIES',222,204);
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=20;ctx.fillStyle='#f8fbf8';ctx.beginPath();ctx.roundRect(806,58,350,140,18);ctx.fill();ctx.restore();
+ ctx.fillStyle='#71828c';ctx.font='800 15px Arial';ctx.fillText('DAILY FIELD PLAN',830,91);
+ ctx.fillStyle='#0b2942';ctx.font='800 24px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{weekday:'long'}).toUpperCase(),830,128);
+ ctx.fillStyle='#087d86';ctx.font='800 26px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}),830,166);
+ ctx.fillStyle='#a7f1e2';ctx.font='700 14px Arial';ctx.textAlign='right';ctx.fillText('PLAN  •  PRACTICE  •  PERFORM',W-42,244);ctx.textAlign='left';
+ const drawCard=(x,y,card,index)=>{
   const w=colW,c=colors[card.color],h=measureCard(card,w);
-  ctx.save();ctx.shadowColor='rgba(10,34,59,.10)';ctx.shadowBlur=18;ctx.shadowOffsetY=5;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.fill();ctx.restore();
-  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,78,18);ctx.clip();const g=ctx.createLinearGradient(x,y,x+w,y+78);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,78);ctx.restore();
-  ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+37,y+39,24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 23px Arial';ctx.textAlign='center';ctx.fillText(card.icon,x+37,y+47);ctx.textAlign='left';
-  ctx.fillStyle='#0b2444';ctx.font='800 22px Arial';const titleLines=wrap(card.title,w-96,'800 22px Arial');titleLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,x+80,y+32+i*25));
-  ctx.fillStyle=c[2];ctx.fillRect(x+22,y+78,42,4);
-  let ty=y+112;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;ctx.fillStyle='#f9fbfa';ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,88,14);ctx.clip();const g=ctx.createLinearGradient(x,y,x+w,y+88);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,88);ctx.restore();
+  ctx.fillStyle=c[2];ctx.fillRect(x,y,9,h);
+  ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+42,y+43,25,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 21px Arial';ctx.textAlign='center';ctx.fillText(String(index).padStart(2,'0'),x+42,y+50);ctx.textAlign='left';
+  ctx.fillStyle='#0b2942';ctx.font='900 21px Arial';
+  const titleLines=wrap(card.title.toUpperCase(),w-112,'900 21px Arial');
+  titleLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,x+84,y+38+i*24));
+  ctx.fillStyle=c[2];ctx.fillRect(x+24,y+88,54,4);
+  let ty=y+124;
   card.lines.forEach(raw=>{
    const it=typeof raw==='string'?{text:raw}:raw;
-   const font=it.large?'800 26px Arial':it.small?'700 16px Arial':'500 20px Arial';
-   const tx=x+cardPad+(it.bullet?15:0),lines=wrap(it.text,w-(tx-x)-cardPad,font);
    if(it.small){
-    ctx.fillStyle=c[2];ctx.font='700 16px Arial';
-    ctx.fillText(String(it.text).toUpperCase(),x+cardPad,ty);
-    ty+=5;
-   }else if(it.bullet){
-    ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+cardPad+3,ty-7,4.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=c[2];ctx.font='800 15px Arial';ctx.fillText(String(it.text).toUpperCase(),x+24,ty);
+    ty+=27+(it.gap===undefined?9:it.gap);return;
    }
-   ctx.fillStyle=it.muted?'#718096':it.large?'#0b2444':'#26364d';ctx.font=font;
-   lines.forEach(line=>{ctx.fillText(line||' ',tx,ty);ty+=it.large?37:it.small?23:31});
+   const font=it.large?'800 27px Arial':'500 20px Arial';
+   const tx=x+24+(it.bullet?16:0),lines=wrap(it.text,w-(tx-x)-24,font);
+   if(it.bullet){ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+29,ty-7,4.5,0,Math.PI*2);ctx.fill()}
+   ctx.fillStyle=it.muted?'#71828c':it.large?'#0b2942':'#253a4b';ctx.font=font;
+   lines.forEach(line=>{ctx.fillText(line||' ',tx,ty);ty+=it.large?38:31});
    ty+=(it.gap===undefined?9:it.gap);
   });
-  ctx.fillStyle='rgba(8,50,82,.07)';ctx.fillRect(x+22,y+h-2,w-44,2);
   return y+h;
  };
  const contentY=headerH+pad;
  if(holiday){ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(70,contentY+30,W-140,170,25);ctx.fill();ctx.fillStyle='#0d6385';ctx.font='900 44px Arial';ctx.textAlign='center';ctx.fillText('☀  SUNDAY — HOLIDAY',W/2,contentY+100);ctx.font='22px Arial';ctx.fillText('Rest, reset, and return ready to grow.',W/2,contentY+145);ctx.textAlign='left'}
- else{let ly=contentY,ry=contentY;posterColumns[0].forEach(card=>{ly=drawCard(pad,ly,card)+18});posterColumns[1].forEach(card=>{ry=drawCard(pad+colW+gap,ry,card)+18})}
- const fy=canvas.height-footerH,fg=ctx.createLinearGradient(0,fy,0,canvas.height);fg.addColorStop(0,'#0b4775');fg.addColorStop(1,'#061632');ctx.fillStyle=fg;ctx.fillRect(0,fy,W,footerH);
- ctx.fillStyle='rgba(117,226,246,.20)';ctx.beginPath();ctx.moveTo(0,fy+65);ctx.lineTo(180,fy+25);ctx.lineTo(360,fy+78);ctx.lineTo(560,fy+30);ctx.lineTo(760,fy+80);ctx.lineTo(960,fy+28);ctx.lineTo(W,fy+64);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,fy+10,W,2);
- ctx.fillStyle='#d8f5ff';ctx.font='700 16px Arial';ctx.textAlign='center';ctx.fillText('ALZA ORG  •  PEOPLE  •  PURPOSE  •  PERFORMANCE',W/2,fy+76);
- ctx.fillStyle='#fff';ctx.font='italic 29px Georgia';ctx.fillText('Optimize Your Day. Perfect Your Pitch.',W/2,fy+116);ctx.textAlign='left';
+ else{let ly=contentY,ry=contentY;let idx=1;posterColumns[0].forEach(card=>{ly=drawCard(pad,ly,card,idx++)+22});posterColumns[1].forEach(card=>{ry=drawCard(pad+colW+gap,ry,card,idx++)+22})}
+ const fy=canvas.height-footerH;
+ const fg=ctx.createLinearGradient(0,fy,0,canvas.height);fg.addColorStop(0,'#0b3c55');fg.addColorStop(1,'#06152b');ctx.fillStyle=fg;ctx.fillRect(0,fy,W,footerH);
+ ctx.fillStyle='#7debdc';ctx.fillRect(0,fy,W,5);
+ ctx.fillStyle='rgba(125,235,220,.16)';ctx.beginPath();ctx.moveTo(0,fy+85);ctx.lineTo(190,fy+34);ctx.lineTo(380,fy+95);ctx.lineTo(590,fy+40);ctx.lineTo(800,fy+95);ctx.lineTo(1000,fy+38);ctx.lineTo(W,fy+82);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
+ ctx.fillStyle='#a7f1e2';ctx.font='800 16px Arial';ctx.textAlign='center';ctx.fillText('ALZA ORG   •   PEOPLE   •   PURPOSE   •   PERFORMANCE',W/2,fy+75);
+ ctx.fillStyle='#fff';ctx.font='italic 30px Georgia';ctx.fillText('Optimize Your Day. Perfect Your Pitch.',W/2,fy+119);ctx.textAlign='left';
  const a=document.createElement('a');a.download='Stitch-Your-Pitch-'+key+'.png';a.href=canvas.toDataURL('image/png');a.click();
 }
 
