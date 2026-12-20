@@ -869,7 +869,7 @@ async function downloadPitchImage(){
   ]),
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
- const measureCard=(card,w)=>{let h=78;card.lines.forEach(it=>{if(typeof it==='string')it={text:it};const font=it.large?'800 25px Arial':it.small?smallFont:bodyFont;const lines=wrap(it.text,w-cardPad*2-5,font);h+=Math.max(1,lines.length)*(it.large?35:it.small?24:30)+(it.gap===undefined?8:it.gap)});return h+cardPad};
+ const measureCard=(card,w)=>{let h=96;card.lines.forEach(it=>{if(typeof it==='string')it={text:it};const font=it.large?'800 25px Arial':it.small?smallFont:bodyFont;const lines=wrap(it.text,w-cardPad*2-5,font);h+=Math.max(1,lines.length)*(it.large?35:it.small?24:30)+(it.gap===undefined?8:it.gap)});return h+cardPad};
  const posterColumns=[[],[]],posterColumnHeights=[0,0];
  [...leftCards,...rightCards].forEach(card=>{
   const column=posterColumnHeights[0]<=posterColumnHeights[1]?0:1;
