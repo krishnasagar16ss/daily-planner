@@ -89,7 +89,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
 .territory-results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px}.territory-results-head h3{margin:0;color:#10234a;font-size:19px}.territory-results-head p{margin:4px 0 0;color:#64758b;font-size:12px}.territory-pair-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.territory-pair-card{background:#fff;border:1px solid #d6e8f1;border-radius:15px;overflow:hidden;box-shadow:0 6px 16px rgba(15,57,84,.08)}.territory-pair-card-head{padding:13px 15px;background:linear-gradient(100deg,#d8f4ff,#f1faff);display:flex;justify-content:space-between;align-items:start;gap:8px}.territory-pair-card-head h4{margin:0;color:#0b2546;font-size:16px}.territory-pair-card-head p{margin:4px 0 0;color:#65758a;font-size:12px}.territory-pair-card-body{padding:13px 15px}.territory-pair-card-body h5{margin:0 0 7px;color:#0d648c;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.territory-summary-loc{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;padding:8px 0;border-bottom:1px solid #edf3f7}.territory-summary-loc:last-child{border-bottom:0}.territory-plan-tag{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#0c76a7;color:#fff;font-size:11px;font-weight:850}.territory-summary-loc b{display:block;font-size:13px;color:#182b45}.territory-summary-loc span{display:block;font-size:11px;color:#63748a;margin-top:3px}.territory-goal{margin-top:10px;padding:10px 12px;border-radius:10px;background:#e5f9ef;color:#087453;font-size:13px;font-weight:850}.territory-empty{padding:24px;text-align:center;border:1px dashed #a8cedf;border-radius:14px;color:#62768b;background:#fff;font-size:13px}.territory-status{font-size:11px;color:#63748a;margin:12px 2px 0}
 @media(max-width:760px){.territory-main-grid,.territory-pair-list{grid-template-columns:1fr}.territory-location-fields{grid-template-columns:minmax(0,1fr) 1fr 1fr}.territory-intro{padding:15px}.territory-results-head{align-items:flex-start}.territory-result-actions{width:100%}.territory-result-actions .btn{flex:1}.territory-pair-card-head{align-items:flex-start}}
 
-</style>
+.pitch-service-details{min-height:120px}.pitch-service-hint{margin:0 0 10px;color:#61748a;font-size:13px;line-height:1.45}.pitch-service-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 20px}.pitch-service-btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:14px;cursor:pointer}.pitch-service-btn.primary{background:#0c6c9c;color:#fff}.pitch-service-btn.secondary{background:#e8f2f8;color:#16435d}.pitch-service-controls span{font-size:12px;color:#587082}.pitch-service-details:disabled{background:#f4f7f9;color:#263746;opacity:1}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 </head>
 <body>
@@ -199,13 +199,14 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
    </div></section>
    <section class="pitch-section"><h3>④ Competition</h3><div class="inside"><textarea class="pitch-textarea" id="pitchCompetition" placeholder="Competition details"></textarea></div></section>
    <section class="pitch-section"><h3>⑤ Customer Service</h3><div class="inside">
-    <input type="hidden" id="pitchServiceTopic"><input type="hidden" id="pitchServiceDetails">
-    <div class="pitch-topic-subhead">UNICEF CUSTOMER SERVICE</div>
-    <label class="pitch-field pitch-field-top">UNICEF Service Topic <input class="pitch-input" id="pitchUnicefServiceTopic" placeholder="Enter UNICEF customer service topic"></label>
-    <label class="pitch-field pitch-field-top">UNICEF Key Points <textarea class="pitch-input pitch-service-details" id="pitchUnicefServiceDetails" rows="4" placeholder="UNICEF customer service points"></textarea></label>
-    <div class="pitch-topic-subhead pitch-topic-subhead-oneoff">ONE OFF CUSTOMER SERVICE (CRY &amp; SOS)</div>
-    <label class="pitch-field pitch-field-top">ONE OFF Service Topic <input class="pitch-input" id="pitchOneOffServiceTopic" placeholder="Enter ONE OFF customer service topic"></label>
-    <label class="pitch-field pitch-field-top">ONE OFF Key Points <textarea class="pitch-input pitch-service-details" id="pitchOneOffServiceDetails" rows="4" placeholder="ONE OFF customer service points"></textarea></label>
+    <div class="pitch-topic-subhead">WEEKLY CUSTOMER SERVICE KEY POINTS</div>
+    <p class="pitch-service-hint" id="pitchServiceWeekdayLabel">Weekly points for this weekday</p>
+    <label class="pitch-field pitch-field-top">Key points <textarea class="pitch-input pitch-service-details" id="pitchUnicefServiceDetails" rows="9" placeholder="Weekly customer service key points"></textarea></label>
+    <div class="pitch-service-controls"><button type="button" class="pitch-service-btn secondary" id="pitchServiceEdit">Edit weekly points</button><button type="button" class="pitch-service-btn primary" id="pitchServiceSave">Save for this weekday</button><span id="pitchServiceTemplateStatus" aria-live="polite"></span></div>
+    <div class="pitch-topic-subhead pitch-topic-subhead-oneoff">SPECIAL POINTS FOR TODAY</div>
+    <p class="pitch-service-hint">Additional points for this date only. These will not repeat next week.</p>
+    <label class="pitch-field pitch-field-top">Special points <textarea class="pitch-input pitch-service-details" id="pitchOneOffServiceDetails" rows="5" placeholder="Add any extra customer service points for today"></textarea></label>
+    <input type="hidden" id="pitchUnicefServiceTopic"><input type="hidden" id="pitchOneOffServiceTopic"><input type="hidden" id="pitchServiceTopic"><input type="hidden" id="pitchServiceDetails">
    </div></section>
    <section class="pitch-section"><h3>⑥ Excited Title</h3><div class="inside"><input class="pitch-input" id="pitchTitle" placeholder="Today's title"></div></section>
    <section class="pitch-section"><h3>⑦ Morning Team Topic</h3><div class="inside">
@@ -485,12 +486,11 @@ function deviceDateKey(){return deviceDateKeyFromDate(new Date())}
 function deviceDateKeyFromDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function defaultCustomerService(d=new Date()){
  const map={
-  1:{topic:'Common + Cash collection',details:'COMMON\n1. Close right people\n2. Maintain balance\n3. Good LIA\n4. Long term\n5. For children\n6. Quality table\n\nCASH COLLECTION\n1. Wrong information\n2. Fraud cheque\n3. Wrong screenshot\n4. Repeated submission'},
-  2:{topic:'Being polite with people',details:'1. Be humble with people\n2. Be welcoming — say “Thank you”\n3. Be polite and confident\n4. Follow up properly — never irritate'},
-  3:{topic:'Product knowledge',details:'1. Explain the organisation very well\n2. Maintain the TMC app properly'},
-  4:{topic:'Giving assurance',details:'1. Child details\n2. Welcome kits\n3. Form and brochure'},
-  5:{topic:'Red Flags',details:'1. How to calm frustrated customers'},
-  6:{topic:'Feedback and leaving happy',details:'1. Get feedbacks'}
+  1:{topic:'Mindset, Appearance & Field Presence',details:'CORE CONDUCT & MINDSET\n• Charity Ambassador mindset: humble, polite, graceful and respectful.\n• Stay calm and composed when facing rudeness or negativity.\n• Always leave donors on a positive note.\nGROOMING & HYGIENE\n• Dress neatly and professionally; keep shoes clean and polished.\n• Maintain personal hygiene; use subtle perfume and mint.\nBODY LANGUAGE & VOICE\n• Use a good tone and engaging voice modulation.\n• Use natural, open gestures and approachable expressions.\nFIELD PRESENCE & BOUNDARIES\n• Maintain respectful distance and handle materials carefully.\n• Log time accurately and maintain TPS standards.\n• Never smoke in territory, invade personal space, touch children or use residential washrooms.'},
+  2:{topic:'Donor Eligibility, Materials & Documentation',details:'ESSENTIAL MATERIALS\n• Carry brochures, ID card, forms and official permission letter.\n• Keep materials clean, professional and organized.\n• Do not casually hand over forms or kits.\nDATA COLLECTION & VERIFICATION\n• Collect complete and accurate donor details.\n• Take a clear screenshot and record the transaction ID.\n• Double-check required fields; donations must be verified by the donor.\nDONOR ELIGIBILITY — NEVER\n• Sign up underage individuals or donors uncomfortable with monthly/auto-debit/long-term commitments.\n• Take fixed-period pledges or donations from people moving abroad soon.\n• Use non-primary accounts or accounts that do not maintain balance.\n• Suggest or accept a friend’s account; check both individuals’ eligibility when on-behalf donations are permitted.'},
+  3:{topic:'Transparency, Payment Handling & Ethics',details:'HONESTY & CLARITY\n• Give accurate information about projects, receipts and tax exemptions where applicable.\n• Ensure donors understand terms, monthly auto-debit and long-term commitment.\n• Never claim funds will be spent locally unless certain.\n• Protect donor privacy; do not share other donors’ names without consent.\nPAYMENT & ACCOUNT HANDLING\n• Use only the official website or dedicated client link.\n• Never touch cash or handle a demand draft yourself.\n• Never use a personal account or accept transfers to your account.\nETHICAL COMMUNICATION — NEVER\n• Use humor that may be interpreted negatively.\n• Judge what a donor can afford or compare donations to alcohol or cigarettes.\n• Emotionally compel donors or exploit their situation.\n• Argue or enter political debates.'},
+  4:{topic:'Billing, Customer Service & Follow-Up',details:'MONTHLY BILLING\n• Monthly deductions happen on the 5th; explain the amount and remind donors to maintain balance.\nCOMMON BILLING & PAYMENT ISSUES\n• Billing failure, low balance or donor unaware of deduction.\n• Lack of awareness about the pledge or organization.\n• Stop-payout requests, debit failures or inactive main accounts.\n• Issues caused by incomplete explanations during sign-up.\nFOLLOW-UP & DONOR CARE\n• Hand over welcome kit and required forms as applicable.\n• Send WhatsApp follow-up confirmation.\n• Explain the Thank You page clearly and share the toll-free helpline.\n• Take a donor selfie only with consent and send it to them.'},
+  5:{topic:'Residential Etiquette, Red Flag Protocol & Weekly Recap',details:'RESIDENTIAL ETIQUETTE\n• Know how to sit, where to sit and what to speak during residential visits.\n• Politely accept or decline food or drinks.\nRED FLAG PROTOCOL — THE 3 Ds\n1. DIFFUSE — Reduce immediate tension calmly without reacting aggressively.\n2. DE-ESCALATE — Lower intensity through polite, reassuring communication.\n3. DISPERSE — Step back and disengage respectfully to avoid further conflict.\nWEEKLY RECAP\n• Run a Friday Q&A or roleplay covering a scenario from each day.'}
  };
  return map[d.getDay()]||{topic:'Holiday',details:''};
 }
@@ -638,16 +638,40 @@ function saveCustomerServiceTemplate(){
  },600);
 }
 async function applyCustomerServiceTemplate(key,force=false){
- if(!isFuturePitchDate(key))return false;
  const day=customerServiceWeekday(key);if(!day)return false;
- const template=await loadCustomerServiceTemplate(day);if(!template)return false;
- const existingTitle=$('pitchUnicefServiceTopic').value.trim(),existingDetails=$('pitchUnicefServiceDetails').value.trim();
- if(!existingTitle&&!existingDetails){
-  $('pitchUnicefServiceTopic').value=template.topic??'';
-  $('pitchUnicefServiceDetails').value=template.details??'';
+ const template=await loadCustomerServiceTemplate(day);
+ const fallback=defaultCustomerService(pitchDateObject(key));
+ const details=template&&typeof template.details==='string'&&template.details.trim()?template.details:fallback.details;
+ const field=$('pitchUnicefServiceDetails');
+ if(field&&key===pitchSelectedDate){
+  field.value=details;
+  field.disabled=true;
+  $('pitchServiceWeekdayLabel').textContent=fallback.topic+' · Repeats every '+pitchDateObject(key).toLocaleDateString('en-IN',{weekday:'long'});
+  $('pitchServiceTemplateStatus').textContent=template?'Saved weekly schedule loaded':'Default weekly schedule · save your edits to make it reusable';
+  $('pitchServiceEdit').disabled=false;
  }
+ $('pitchUnicefServiceTopic').value=fallback.topic;
  $('pitchServiceTopic').value='';$('pitchServiceDetails').value='';
  return true;
+}
+async function saveCustomerServiceTemplate(){
+ const day=customerServiceWeekday();if(!day||day===0)return;
+ const template={topic:defaultCustomerService(pitchDateObject()).topic,details:$('pitchUnicefServiceDetails').value};
+ customerServiceTemplateCache[day]=template;
+ try{localStorage.setItem('dp_aham_customer_service_'+day,JSON.stringify(template))}catch{}
+ $('pitchUnicefServiceDetails').disabled=true;
+ $('pitchServiceTemplateStatus').textContent='Saving weekly schedule…';
+ try{
+  if(SB&&navigator.onLine){
+   const r=await SB.from('dp_aham_pitch_customer_service_templates').upsert({day_of_week:day,topic:template.topic,details:template.details,updated_at:new Date().toISOString()},{onConflict:'day_of_week'});
+   if(r.error)throw r.error;
+   $('pitchServiceTemplateStatus').textContent='Saved · repeats every '+pitchDateObject().toLocaleDateString('en-IN',{weekday:'long'});
+  }else $('pitchServiceTemplateStatus').textContent='Saved on this device · waiting for internet';
+ }catch(e){
+  console.error('Customer Service template save failed:',e);
+  $('pitchUnicefServiceDetails').disabled=false;
+  $('pitchServiceTemplateStatus').textContent='Could not sync. Please try Save again.';
+ }
 }
 let reusablePitchTemplate={},reusablePitchSaveTimer=null,reusablePitchTemplateLoaded=false,reusablePitchTemplateDirty=false;
 function readReusablePitchFields(){
@@ -826,19 +850,16 @@ async function downloadPitchImage(){
    {text:unicefTitle,large:true,gap:8},
    ...unicefLines
   ]),
-  section('UNICEF — Customer Service','✦','pink',[
-   {text:value('pitchUnicefServiceTopic')||'UNICEF service topic not entered',large:true,gap:8},
+  section('Customer Service — Weekly Key Points','✦','pink',[
+   {text:defaultCustomerService(d).topic,large:true,gap:8},
    ...campaignLines(value('pitchUnicefServiceDetails'))
   ]),
+  ...(value('pitchOneOffServiceDetails').trim()?[section('Special Points — Today','✦','orange',campaignLines(value('pitchOneOffServiceDetails')))]:[]),
   section('ONE OFF — CRY & SOS','✦','orange',[
    {text:'TOPIC',small:true,muted:true,gap:3},
    {text:oneOffTitle,large:true,gap:8},
    ...oneOffLines,
    {text:'CREW: '+(value('pitchCrew')||'________________________'),large:true,gap:0}
-  ]),
-  section('ONE OFF — Customer Service','✦','orange',[
-   {text:value('pitchOneOffServiceTopic')||'ONE OFF service topic not entered',large:true,gap:8},
-   ...campaignLines(value('pitchOneOffServiceDetails'))
   ]),
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
@@ -1272,7 +1293,8 @@ function bindPitchDashboard(){
  $('pitchNextDate').onclick=()=>{const d=pitchDateObject();d.setDate(d.getDate()+1);pitchSelectedDate=deviceDateKeyFromDate(d);renderAhamDashboard()};
  pitchIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',savePitchDashboard);el.addEventListener('change',savePitchDashboard)}});
  reusablePitchFieldIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveReusablePitchTemplate);el.addEventListener('change',saveReusablePitchTemplate)}});
- ['pitchUnicefServiceTopic','pitchUnicefServiceDetails'].forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveCustomerServiceTemplate);el.addEventListener('change',saveCustomerServiceTemplate)}});
+ $('pitchServiceEdit').onclick=()=>{$('pitchUnicefServiceDetails').disabled=false;$('pitchUnicefServiceDetails').focus();$('pitchServiceTemplateStatus').textContent='Editing weekly points · save to update every '+pitchDateObject().toLocaleDateString('en-IN',{weekday:'long'})};
+ $('pitchServiceSave').onclick=saveCustomerServiceTemplate;
  $('pitchDownload').onclick=()=>{savePitchDashboard();downloadPitchImage()};
  $('pitchClear').onclick=async()=>{const key=pitchSelectedDate,d=pitchDateObject(key);if(!confirm('Clear all Stitch Your Pitch entries for '+d.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'? This cannot be undone.'))return;localStorage.removeItem('dp_aham_pitch_'+key);pitchRemoteLoaded.delete(key);if(SB&&navigator.onLine){const r=await SB.from('dp_aham_pitch_plans').delete().eq('plan_date',key);if(r.error){toast('Could not clear online copy: '+r.error.message,'error');return}}renderPitchDashboard();toast('Planner cleared for '+key,'success')};
  ['dashboardOwner','dashboardOwnerDesktop'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{selectedDashboardOwner=el.value;['dashboardOwner','dashboardOwnerDesktop'].forEach(other=>{if($(other))$(other).value=selectedDashboardOwner});render()})});
