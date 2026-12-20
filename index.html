@@ -229,7 +229,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
     <label class="pitch-check"><input type="checkbox" id="pitchAAPRoad"> Road trip</label>
     <label class="pitch-check"><input type="checkbox" id="pitchAAPOneOff"> ONE OFF trainers</label>
     <label class="pitch-check"><input type="checkbox" id="pitchAAPUNICEF"> UNICEF</label>
-    <div id="pitchAAPCustomList"></div>
+    <div id="pitchAAPCustomList"></div><input type="hidden" id="pitchAAPCustomSelected" value="">
     <div class="pitch-aap-option-editor" id="pitchAAPOptionEditor" hidden>
      <label class="pitch-field pitch-field-top">Additional AAP options <textarea class="pitch-input" id="pitchAAPCustomOptions" rows="3" placeholder="Enter one new option per line"></textarea></label>
      <button type="button" class="pitch-service-btn primary" id="pitchAAPOptionsSave">Save options</button>
@@ -462,7 +462,7 @@ function renderList(el,tasks){
  '<button class="btn" data-action="edit" data-id="'+esc(t.id)+'">Edit</button><button class="btn danger" data-action="delete" data-id="'+esc(t.id)+'">Delete</button></div></div>').join('')
 }
 
-const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchUnicefServiceTopic','pitchUnicefServiceDetails','pitchOneOffServiceTopic','pitchOneOffServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchAAPCustomOptions','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
+const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchUnicefServiceTopic','pitchUnicefServiceDetails','pitchOneOffServiceTopic','pitchOneOffServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchAAPCustomOptions','pitchAAPCustomSelected','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
 
 async function moveTaskPosition(taskId,direction){
  const taskRow=document.querySelector('.task[data-task-id="'+CSS.escape(taskId)+'"]');
@@ -777,17 +777,20 @@ function migratePitchCustomerServiceData(data){
 function renderPitchAAPCustomOptions(raw){
  const host=$('pitchAAPCustomList');if(!host)return;
  const names=String(raw||'').split('\n').map(x=>x.trim()).filter(Boolean);
- host.innerHTML=names.map((name,i)=>'<label class="pitch-check"><input type="checkbox" data-pitch-aap-custom="'+i+'"> '+esc(name)+'</label>').join('');
- names.forEach((name,i)=>{
-  const input=host.querySelector('[data-pitch-aap-custom="'+i+'"]');
-  const id='pitchAAPCustomSelected'+i;
-  input.checked=!!window.localStorage.getItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i);
-  input.addEventListener('change',()=>{try{localStorage.setItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i,input.checked?'1':'0')}catch{}savePitchDashboard()});
- });
+ let selected=[];try{selected=JSON.parse($('pitchAAPCustomSelected')?.value||'[]')}catch{}
+ host.innerHTML=names.map((name,i)=>'<label class="pitch-check"><input type="checkbox" data-pitch-aap-custom="'+i+'" '+(selected.includes(i)?'checked':'')+'> '+esc(name)+'</label>').join('');
+ host.querySelectorAll('[data-pitch-aap-custom]').forEach(input=>input.addEventListener('change',()=>{
+  let current=[];try{current=JSON.parse($('pitchAAPCustomSelected').value||'[]')}catch{}
+  const i=Number(input.dataset.pitchAapCustom);
+  current=current.filter(n=>n!==i);if(input.checked)current.push(i);
+  $('pitchAAPCustomSelected').value=JSON.stringify(current);
+  savePitchDashboard();
+ }));
 }
 function getSelectedPitchAAPCustomOptions(){
  const names=String($('pitchAAPCustomOptions')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
- return names.filter((name,i)=>localStorage.getItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i)==='1');
+ let selected=[];try{selected=JSON.parse($('pitchAAPCustomSelected')?.value||'[]')}catch{}
+ return names.filter((name,i)=>selected.includes(i));
 }
 function renderPitchDashboard(){
  const d=pitchDateObject(),key=pitchSelectedDate,holiday=d.getDay()===0;
@@ -802,8 +805,9 @@ function renderPitchDashboard(){
  let data={};try{data=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
  if(migratePitchCustomerServiceData(data))localStorage.setItem(storeKey,JSON.stringify(data));
  pitchIds.forEach(id=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!data[id];else el.value=data[id]??''});
- renderPitchAAPCustomOptions(data.pitchAAPCustomOptions||'');
+ $('pitchAAPCustomSelected').value=data.pitchAAPCustomSelected||'[]';
  $('pitchAAPCustomOptions').value=data.pitchAAPCustomOptions||'';
+ renderPitchAAPCustomOptions(data.pitchAAPCustomOptions||'');
  $('pitchAAPCustomOptions').disabled=true;
  $('pitchAAPOptionEditor').hidden=true;
 
