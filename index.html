@@ -869,58 +869,74 @@ async function downloadPitchImage(){
   ]),
   section('Notes','✎','blue',[value('pitchNotes')])
  ];
- const measureCard=(card,w)=>{let h=96;card.lines.forEach(it=>{if(typeof it==='string')it={text:it};const font=it.large?'800 25px Arial':it.small?smallFont:bodyFont;const lines=wrap(it.text,w-cardPad*2-5,font);h+=Math.max(1,lines.length)*(it.large?35:it.small?24:30)+(it.gap===undefined?8:it.gap)});return h+cardPad};
+ const measureCard=(card,w)=>{
+  let h=112;
+  card.lines.forEach(raw=>{
+   const it=typeof raw==='string'?{text:raw}:raw;
+   const font=it.large?'800 26px Arial':it.small?'700 16px Arial':'500 20px Arial';
+   const tx=cardPad+(it.bullet?15:0);
+   const lines=wrap(it.text,w-tx-cardPad,font);
+   h+=Math.max(1,lines.length)*(it.large?37:it.small?23:31);
+   if(it.small)h+=5;
+   h+=(it.gap===undefined?9:it.gap);
+  });
+  return h+18;
+ };
  const posterColumns=[[],[]],posterColumnHeights=[0,0];
  [...leftCards,...rightCards].forEach(card=>{
   const column=posterColumnHeights[0]<=posterColumnHeights[1]?0:1;
   posterColumns[column].push(card);
-  posterColumnHeights[column]+=measureCard(card,colW)+18;
+  posterColumnHeights[column]+=measureCard(card,colW)+22;
  });
- const headerH=230,footerH=132,bodyH=holiday?250:Math.max(...posterColumnHeights);
+ const headerH=246,footerH=142,bodyH=holiday?270:Math.max(...posterColumnHeights);
  canvas.width=W;canvas.height=headerH+bodyH+footerH+pad*2;
- const bg=ctx.createLinearGradient(0,0,W,canvas.height);bg.addColorStop(0,'#eaf5fb');bg.addColorStop(.48,'#f8fbff');bg.addColorStop(1,'#dcecf5');ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
- ctx.fillStyle='rgba(12,49,83,.035)';for(let yy=headerH+18;yy<canvas.height-footerH;yy+=42)for(let xx=18;xx<W;xx+=42){ctx.beginPath();ctx.arc(xx,yy,1.5,0,Math.PI*2);ctx.fill()}
- const hg=ctx.createLinearGradient(0,0,W,headerH);hg.addColorStop(0,'#06142f');hg.addColorStop(.52,'#0a3769');hg.addColorStop(1,'#087eaa');ctx.fillStyle=hg;ctx.fillRect(0,0,W,headerH);
- ctx.fillStyle='rgba(109,222,245,.13)';ctx.beginPath();ctx.moveTo(770,0);ctx.lineTo(960,0);ctx.lineTo(1150,headerH);ctx.lineTo(990,headerH);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.arc(1080,30,180,0,Math.PI*2);ctx.fill();
- if(logo)ctx.drawImage(logo,36,38,132,132);
- ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(190,39,3,145);
- ctx.font='900 58px Arial';ctx.fillStyle='#fff';ctx.fillText('STITCH',218,104);const stitchW=ctx.measureText('STITCH ').width;const gt=ctx.createLinearGradient(218+stitchW,64,760,112);gt.addColorStop(0,'#8ff0ff');gt.addColorStop(1,'#fff');ctx.fillStyle=gt;ctx.fillText('YOUR PITCH',218+stitchW,104);
- ctx.fillStyle='#7ee8fa';ctx.fillRect(220,124,92,5);ctx.fillStyle='#d8f4ff';ctx.font='italic 19px Arial';ctx.fillText('Plan Today. Practice Better. Create Bigger Impact.',330,139);
- ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=18;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(805,53,350,124,22);ctx.fill();ctx.restore();
- ctx.fillStyle='#64748b';ctx.font='700 17px Arial';ctx.fillText('DAILY FIELD PLAN',830,84);
- ctx.fillStyle='#0b2350';ctx.font='800 23px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{weekday:'long'}),830,116);
- ctx.fillStyle='#0878bb';ctx.font='800 25px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}),830,151);
- ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(0,headerH-5,W,5);
+ const bg=ctx.createLinearGradient(0,0,W,canvas.height);bg.addColorStop(0,'#edf5fa');bg.addColorStop(.52,'#f8fafc');bg.addColorStop(1,'#e3edf4');ctx.fillStyle=bg;ctx.fillRect(0,0,W,canvas.height);
+ const hg=ctx.createLinearGradient(0,0,W,headerH);hg.addColorStop(0,'#071a35');hg.addColorStop(.55,'#0c416d');hg.addColorStop(1,'#087e9c');ctx.fillStyle=hg;ctx.fillRect(0,0,W,headerH);
+ ctx.fillStyle='rgba(125,226,242,.10)';ctx.beginPath();ctx.moveTo(720,0);ctx.lineTo(900,0);ctx.lineTo(1120,headerH);ctx.lineTo(960,headerH);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.arc(1100,35,190,0,Math.PI*2);ctx.fill();
+ if(logo)ctx.drawImage(logo,36,48,132,132);
+ ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(190,44,2,158);
+ ctx.font='900 58px Arial';ctx.fillStyle='#fff';ctx.fillText('STITCH',220,108);const stitchW=ctx.measureText('STITCH ').width;const gt=ctx.createLinearGradient(220+stitchW,65,760,112);gt.addColorStop(0,'#7ce8f4');gt.addColorStop(1,'#fff');ctx.fillStyle=gt;ctx.fillText('YOUR PITCH',220+stitchW,108);
+ ctx.fillStyle='#70e5ee';ctx.fillRect(222,130,84,5);ctx.fillStyle='#dceef7';ctx.font='italic 19px Arial';ctx.fillText('Plan Today. Practice Better. Create Bigger Impact.',326,145);
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=20;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(805,58,350,128,22);ctx.fill();ctx.restore();
+ ctx.fillStyle='#6b7b8e';ctx.font='700 16px Arial';ctx.fillText('DAILY FIELD PLAN',830,89);
+ ctx.fillStyle='#102b4d';ctx.font='800 23px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{weekday:'long'}),830,122);
+ ctx.fillStyle='#087ca6';ctx.font='800 25px Arial';ctx.fillText(d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}),830,157);
+ ctx.fillStyle='#72e0e9';ctx.fillRect(0,headerH-5,W,5);
  const drawCard=(x,y,card)=>{
-  const w=colW,c=colors[card.color];const h=measureCard(card,w);
-  ctx.save();ctx.shadowColor='rgba(7,29,57,.13)';ctx.shadowBlur=22;ctx.shadowOffsetY=7;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,22);ctx.fill();ctx.restore();
-  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,76,22);ctx.clip();const g=ctx.createLinearGradient(x,y,x+w,y+76);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,76);ctx.restore();
-  ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+39,y+38,25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 24px Arial';ctx.textAlign='center';ctx.fillText(card.icon,x+39,y+46);ctx.textAlign='left';
-  ctx.fillStyle='#0a2145';ctx.font='800 22px Arial';const titleLines=wrap(card.title,w-100,'800 22px Arial');titleLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,x+82,y+32+i*25));
-  ctx.fillStyle=c[2];ctx.fillRect(x+22,y+76,46,4);
+  const w=colW,c=colors[card.color],h=measureCard(card,w);
+  ctx.save();ctx.shadowColor='rgba(10,34,59,.10)';ctx.shadowBlur=18;ctx.shadowOffsetY=5;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,78,18);ctx.clip();const g=ctx.createLinearGradient(x,y,x+w,y+78);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,78);ctx.restore();
+  ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+37,y+39,24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 23px Arial';ctx.textAlign='center';ctx.fillText(card.icon,x+37,y+47);ctx.textAlign='left';
+  ctx.fillStyle='#0b2444';ctx.font='800 22px Arial';const titleLines=wrap(card.title,w-96,'800 22px Arial');titleLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,x+80,y+32+i*25));
+  ctx.fillStyle=c[2];ctx.fillRect(x+22,y+78,42,4);
   let ty=y+112;
   card.lines.forEach(raw=>{
    const it=typeof raw==='string'?{text:raw}:raw;
    const font=it.large?'800 26px Arial':it.small?'700 16px Arial':'500 20px Arial';
    const tx=x+cardPad+(it.bullet?15:0),lines=wrap(it.text,w-(tx-x)-cardPad,font);
-   if(it.small){ctx.fillStyle=c[2];ctx.font='700 16px Arial';ctx.fillText(String(it.text).toUpperCase(),x+cardPad,ty);ty+=5}
-   else if(it.bullet){ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+cardPad+3,ty-7,4.5,0,Math.PI*2);ctx.fill()}
-   ctx.fillStyle=it.muted?'#718096':it.large?'#0a2145':'#26364d';ctx.font=font;
+   if(it.small){
+    ctx.fillStyle=c[2];ctx.font='700 16px Arial';
+    ctx.fillText(String(it.text).toUpperCase(),x+cardPad,ty);
+    ty+=5;
+   }else if(it.bullet){
+    ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x+cardPad+3,ty-7,4.5,0,Math.PI*2);ctx.fill();
+   }
+   ctx.fillStyle=it.muted?'#718096':it.large?'#0b2444':'#26364d';ctx.font=font;
    lines.forEach(line=>{ctx.fillText(line||' ',tx,ty);ty+=it.large?37:it.small?23:31});
    ty+=(it.gap===undefined?9:it.gap);
   });
-  ctx.fillStyle='rgba(8,50,82,.06)';ctx.fillRect(x+22,y+h-2,w-44,2);
+  ctx.fillStyle='rgba(8,50,82,.07)';ctx.fillRect(x+22,y+h-2,w-44,2);
   return y+h;
  };
  const contentY=headerH+pad;
  if(holiday){ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(70,contentY+30,W-140,170,25);ctx.fill();ctx.fillStyle='#0d6385';ctx.font='900 44px Arial';ctx.textAlign='center';ctx.fillText('☀  SUNDAY — HOLIDAY',W/2,contentY+100);ctx.font='22px Arial';ctx.fillText('Rest, reset, and return ready to grow.',W/2,contentY+145);ctx.textAlign='left'}
  else{let ly=contentY,ry=contentY;posterColumns[0].forEach(card=>{ly=drawCard(pad,ly,card)+18});posterColumns[1].forEach(card=>{ry=drawCard(pad+colW+gap,ry,card)+18})}
  const fy=canvas.height-footerH,fg=ctx.createLinearGradient(0,fy,0,canvas.height);fg.addColorStop(0,'#0b4775');fg.addColorStop(1,'#061632');ctx.fillStyle=fg;ctx.fillRect(0,fy,W,footerH);
- ctx.fillStyle='rgba(117,226,246,.22)';ctx.beginPath();ctx.moveTo(0,fy+58);ctx.lineTo(160,fy+20);ctx.lineTo(330,fy+70);ctx.lineTo(510,fy+28);ctx.lineTo(690,fy+72);ctx.lineTo(870,fy+25);ctx.lineTo(1040,fy+70);ctx.lineTo(W,fy+42);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(0,fy+10,W,2);
- ctx.fillStyle='#d8f5ff';ctx.font='700 16px Arial';ctx.textAlign='center';ctx.fillText('ALZA ORG  •  PEOPLE  •  PURPOSE  •  PERFORMANCE',W/2,fy+67);
- ctx.fillStyle='#fff';ctx.font='italic 28px Georgia';ctx.fillText('Optimize Your Day. Perfect Your Pitch.',W/2,fy+105);ctx.textAlign='left';
+ ctx.fillStyle='rgba(117,226,246,.20)';ctx.beginPath();ctx.moveTo(0,fy+65);ctx.lineTo(180,fy+25);ctx.lineTo(360,fy+78);ctx.lineTo(560,fy+30);ctx.lineTo(760,fy+80);ctx.lineTo(960,fy+28);ctx.lineTo(W,fy+64);ctx.lineTo(W,canvas.height);ctx.lineTo(0,canvas.height);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,fy+10,W,2);
+ ctx.fillStyle='#d8f5ff';ctx.font='700 16px Arial';ctx.textAlign='center';ctx.fillText('ALZA ORG  •  PEOPLE  •  PURPOSE  •  PERFORMANCE',W/2,fy+76);
+ ctx.fillStyle='#fff';ctx.font='italic 29px Georgia';ctx.fillText('Optimize Your Day. Perfect Your Pitch.',W/2,fy+116);ctx.textAlign='left';
  const a=document.createElement('a');a.download='Stitch-Your-Pitch-'+key+'.png';a.href=canvas.toDataURL('image/png');a.click();
 }
 
