@@ -609,17 +609,23 @@ function customerServiceWeekday(key=pitchSelectedDate){return pitchDateObject(ke
 function isFuturePitchDate(key){return key>deviceDateKey()}
 async function loadCustomerServiceTemplate(day){
  if(!day||day===0)return null;
- if(customerServiceTemplateCache[day])return customerServiceTemplateCache[day];
- let cached={};try{cached=JSON.parse(localStorage.getItem('dp_aham_customer_service_'+day)||'null')||{}}catch{}
+ // Always prefer the latest shared weekday schedule. Old device cache may contain
+ // the retired short key points and must never override the updated PDF guidelines.
  if(SB&&navigator.onLine){
   try{
    const r=await SB.from('dp_aham_pitch_customer_service_templates').select('topic,details').eq('day_of_week',day).maybeSingle();
    if(r.error)throw r.error;
-   if(r.data){customerServiceTemplateCache[day]=r.data;localStorage.setItem('dp_aham_customer_service_'+day,JSON.stringify(r.data));return r.data}
+   if(r.data){
+    customerServiceTemplateCache[day]=r.data;
+    try{localStorage.setItem('dp_aham_customer_service_'+day,JSON.stringify(r.data))}catch{}
+    return r.data;
+   }
   }catch(e){console.error('Customer Service template load failed:',e)}
  }
+ if(customerServiceTemplateCache[day])return customerServiceTemplateCache[day];
+ let cached={};try{cached=JSON.parse(localStorage.getItem('dp_aham_customer_service_'+day)||'null')||{}}catch{}
  if(cached.topic!==undefined||cached.details!==undefined)customerServiceTemplateCache[day]=cached;
- return customerServiceTemplateCache[day]||null;
+ return customerServiceTemplateCache[day]||defaultCustomerService(new Date(2026,0,day));
 }
 function saveCustomerServiceTemplate(){
  const day=customerServiceWeekday();if(!day||day===0)return;
