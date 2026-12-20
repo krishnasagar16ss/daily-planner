@@ -89,6 +89,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
 .territory-results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 10px}.territory-results-head h3{margin:0;color:#10234a;font-size:19px}.territory-results-head p{margin:4px 0 0;color:#64758b;font-size:12px}.territory-pair-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.territory-pair-card{background:#fff;border:1px solid #d6e8f1;border-radius:15px;overflow:hidden;box-shadow:0 6px 16px rgba(15,57,84,.08)}.territory-pair-card-head{padding:13px 15px;background:linear-gradient(100deg,#d8f4ff,#f1faff);display:flex;justify-content:space-between;align-items:start;gap:8px}.territory-pair-card-head h4{margin:0;color:#0b2546;font-size:16px}.territory-pair-card-head p{margin:4px 0 0;color:#65758a;font-size:12px}.territory-pair-card-body{padding:13px 15px}.territory-pair-card-body h5{margin:0 0 7px;color:#0d648c;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.territory-summary-loc{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;padding:8px 0;border-bottom:1px solid #edf3f7}.territory-summary-loc:last-child{border-bottom:0}.territory-plan-tag{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#0c76a7;color:#fff;font-size:11px;font-weight:850}.territory-summary-loc b{display:block;font-size:13px;color:#182b45}.territory-summary-loc span{display:block;font-size:11px;color:#63748a;margin-top:3px}.territory-goal{margin-top:10px;padding:10px 12px;border-radius:10px;background:#e5f9ef;color:#087453;font-size:13px;font-weight:850}.territory-empty{padding:24px;text-align:center;border:1px dashed #a8cedf;border-radius:14px;color:#62768b;background:#fff;font-size:13px}.territory-status{font-size:11px;color:#63748a;margin:12px 2px 0}
 @media(max-width:760px){.territory-main-grid,.territory-pair-list{grid-template-columns:1fr}.territory-location-fields{grid-template-columns:minmax(0,1fr) 1fr 1fr}.territory-intro{padding:15px}.territory-results-head{align-items:flex-start}.territory-result-actions{width:100%}.territory-result-actions .btn{flex:1}.territory-pair-card-head{align-items:flex-start}}
 
+.pitch-aap-option-editor{margin-top:10px;padding:10px;background:#f5f9fc;border-radius:10px}.pitch-aap-option-editor[hidden]{display:none}.pitch-aap-controls{border-top:0;padding-top:8px;margin-top:8px}.pitch-aap-controls .pitch-section-status{font-size:11px;color:#61748a}
 .pitch-service-details{min-height:120px}.pitch-service-hint{margin:0 0 10px;color:#61748a;font-size:13px;line-height:1.45}.pitch-section-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e6edf2}.pitch-section-controls .pitch-section-status{font-size:12px;color:#64748b}.pitch-section-controls button:disabled{opacity:.45;cursor:not-allowed}.pitch-section input:disabled,.pitch-section textarea:disabled,.pitch-section select:disabled{background:#f3f7fa;color:#344256;opacity:1;cursor:default}.pitch-section input[type=checkbox]:disabled{opacity:.75}
 .pitch-service-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 20px}.pitch-service-btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:14px;cursor:pointer}.pitch-service-btn.primary{background:#0c6c9c;color:#fff}.pitch-service-btn.secondary{background:#e8f2f8;color:#16435d}.pitch-service-controls span{font-size:12px;color:#587082}.pitch-service-details:disabled{background:#f4f7f9;color:#263746;opacity:1}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
@@ -228,6 +229,13 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1160px;mar
     <label class="pitch-check"><input type="checkbox" id="pitchAAPRoad"> Road trip</label>
     <label class="pitch-check"><input type="checkbox" id="pitchAAPOneOff"> ONE OFF trainers</label>
     <label class="pitch-check"><input type="checkbox" id="pitchAAPUNICEF"> UNICEF</label>
+    <div id="pitchAAPCustomList"></div>
+    <div class="pitch-aap-option-editor" id="pitchAAPOptionEditor" hidden>
+     <label class="pitch-field pitch-field-top">Additional AAP options <textarea class="pitch-input" id="pitchAAPCustomOptions" rows="3" placeholder="Enter one new option per line"></textarea></label>
+     <button type="button" class="pitch-service-btn primary" id="pitchAAPOptionsSave">Save options</button>
+     <span id="pitchAAPOptionsStatus" class="pitch-section-status" aria-live="polite"></span>
+    </div>
+    <div class="pitch-section-controls pitch-aap-controls"><button type="button" class="pitch-service-btn secondary" id="pitchAAPOptionsEdit">Edit options</button><span class="pitch-section-status">Tick selections directly. Use Edit to add options.</span></div>
    </div></section>
    <section class="pitch-section"><h3>Type of Pitch Practice — Session</h3><div class="inside">
     <label class="pitch-check"><input type="checkbox" id="pitchOwnTeam"> OWN Team</label>
@@ -454,7 +462,7 @@ function renderList(el,tasks){
  '<button class="btn" data-action="edit" data-id="'+esc(t.id)+'">Edit</button><button class="btn danger" data-action="delete" data-id="'+esc(t.id)+'">Delete</button></div></div>').join('')
 }
 
-const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchUnicefServiceTopic','pitchUnicefServiceDetails','pitchOneOffServiceTopic','pitchOneOffServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
+const pitchIds=['pitchType','pitchFun','pitchFunChickenDance','pitchFunGroupSong','pitchFunBallPassing','pitchFunZumbaDance','pitchFunBottleGames','pitchFunDumbCharades','pitchFunNewGuysRagging','pitchFunDoubleMeaning','pitchFunFuzzyDuck','pitchFunBusGame','pitchFunPenguinDance','pitchFunAyeAyeDance','pitchFunThumbiDance','pitchFunBoloTharaThara','pitchFunKulukkiThaka','pitchFunHollywood','pitchConductor','pitchTopic','pitchQA','pitchPpt','pitchCompetition','pitchServiceTopic','pitchServiceDetails','pitchUnicefServiceTopic','pitchUnicefServiceDetails','pitchOneOffServiceTopic','pitchOneOffServiceDetails','pitchTitle','pitchTeamTopicTitle','pitchTeamTopicDetails','pitchOneOffTopicTitle','pitchOneOffTopicDetails','pitchCrew','pitchNotes' ,'pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF','pitchAAPCustomOptions','pitchOwnTeam','pitchCommon','pitchHighroller','pitchShuffle','pitchOwnerPractice'];
 
 async function moveTaskPosition(taskId,direction){
  const taskRow=document.querySelector('.task[data-task-id="'+CSS.escape(taskId)+'"]');
@@ -766,6 +774,21 @@ function migratePitchCustomerServiceData(data){
  }
  return changed;
 }
+function renderPitchAAPCustomOptions(raw){
+ const host=$('pitchAAPCustomList');if(!host)return;
+ const names=String(raw||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ host.innerHTML=names.map((name,i)=>'<label class="pitch-check"><input type="checkbox" data-pitch-aap-custom="'+i+'"> '+esc(name)+'</label>').join('');
+ names.forEach((name,i)=>{
+  const input=host.querySelector('[data-pitch-aap-custom="'+i+'"]');
+  const id='pitchAAPCustomSelected'+i;
+  input.checked=!!window.localStorage.getItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i);
+  input.addEventListener('change',()=>{try{localStorage.setItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i,input.checked?'1':'0')}catch{}savePitchDashboard()});
+ });
+}
+function getSelectedPitchAAPCustomOptions(){
+ const names=String($('pitchAAPCustomOptions')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ return names.filter((name,i)=>localStorage.getItem('dp_aham_pitch_aap_custom_'+pitchSelectedDate+'_'+i)==='1');
+}
 function renderPitchDashboard(){
  const d=pitchDateObject(),key=pitchSelectedDate,holiday=d.getDay()===0;
  $('pitchDateSelect').value=key;
@@ -779,6 +802,11 @@ function renderPitchDashboard(){
  let data={};try{data=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
  if(migratePitchCustomerServiceData(data))localStorage.setItem(storeKey,JSON.stringify(data));
  pitchIds.forEach(id=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!data[id];else el.value=data[id]??''});
+ renderPitchAAPCustomOptions(data.pitchAAPCustomOptions||'');
+ $('pitchAAPCustomOptions').value=data.pitchAAPCustomOptions||'';
+ $('pitchAAPCustomOptions').disabled=true;
+ $('pitchAAPOptionEditor').hidden=true;
+
  // Re-lock ordinary sections whenever a different date is loaded.
  document.querySelectorAll('#pitchContent .pitch-section').forEach(section=>{
   if(section.querySelector('#pitchServiceEdit'))return;
@@ -863,7 +891,10 @@ async function downloadPitchImage(){
   section('Excited Title','★','purple',[value('pitchTitle')])
  ];
  const rightCards=holiday?[]:[
-  section('AAP with','✓','purple',['pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF'].map((id,i)=>({text:(checked(id)?'☑  ':'☐  ')+['Tele trainers','CRY','Road trip','ONE OFF trainers','UNICEF'][i],gap:4}))),
+  section('AAP with','✓','purple',[
+   ...['pitchAAPTele','pitchAAPCRY','pitchAAPRoad','pitchAAPOneOff','pitchAAPUNICEF'].map((id,i)=>({selected:checked(id),text:['Tele trainers','CRY','Road trip','ONE OFF trainers','UNICEF'][i],gap:4})).filter(item=>item.selected),
+   ...getSelectedPitchAAPCustomOptions().map(text=>({selected:true,text,gap:4}))
+  ].map(item=>({text:'✓  '+item.text,gap:item.gap}))),
   section('UNICEF — Morning Team Topic','✦','pink',[
    {text:'TOPIC',small:true,muted:true,gap:3},
    {text:unicefTitle,large:true,gap:8},
@@ -1352,9 +1383,26 @@ function bindPitchDashboard(){
  reusablePitchFieldIds.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',saveReusablePitchTemplate);el.addEventListener('change',saveReusablePitchTemplate)}});
  $('pitchServiceEdit').onclick=()=>{$('pitchUnicefServiceDetails').disabled=false;$('pitchUnicefServiceDetails').focus();$('pitchServiceTemplateStatus').textContent='Editing weekly points · save to update every '+pitchDateObject().toLocaleDateString('en-IN',{weekday:'long'})};
  $('pitchServiceSave').onclick=saveCustomerServiceTemplate;
+ $('pitchAAPOptionsEdit').onclick=()=>{
+  $('pitchAAPOptionEditor').hidden=false;
+  $('pitchAAPCustomOptions').disabled=false;
+  $('pitchAAPCustomOptions').focus();
+  $('pitchAAPOptionsStatus').textContent='Add one option per line, then save.';
+ };
+ $('pitchAAPOptionsSave').onclick=()=>{
+  const names=$('pitchAAPCustomOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const unique=[...new Set(names)];
+  $('pitchAAPCustomOptions').value=unique.join('\n');
+  savePitchDashboard();
+  renderPitchAAPCustomOptions(unique.join('\n'));
+  $('pitchAAPCustomOptions').disabled=true;
+  $('pitchAAPOptionEditor').hidden=true;
+  $('pitchAAPOptionsStatus').textContent='Options saved';
+ };
+
  // Each Stitch Your Pitch section has its own explicit edit/save cycle.
  document.querySelectorAll('#pitchContent .pitch-section').forEach((section,index)=>{
-  if(section.querySelector('#pitchServiceEdit'))return;
+  if(section.querySelector('#pitchServiceEdit')||section.querySelector('#pitchAAPOptionsEdit'))return;
   if(section.dataset.editSaveReady==='1')return;
   section.dataset.editSaveReady='1';
   const controls=document.createElement('div');
