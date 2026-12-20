@@ -625,7 +625,7 @@ async function loadCustomerServiceTemplate(day){
  if(customerServiceTemplateCache[day])return customerServiceTemplateCache[day];
  let cached={};try{cached=JSON.parse(localStorage.getItem('dp_aham_customer_service_'+day)||'null')||{}}catch{}
  if(cached.topic!==undefined||cached.details!==undefined)customerServiceTemplateCache[day]=cached;
- return customerServiceTemplateCache[day]||defaultCustomerService(new Date(2026,0,day));
+ return customerServiceTemplateCache[day]||defaultCustomerService(new Date(2026,0,4+day));
 }
 function saveCustomerServiceTemplate(){
  const day=customerServiceWeekday();if(!day||day===0)return;
